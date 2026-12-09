@@ -1,0 +1,93 @@
+{
+  "source_csv": "C:\\Users\\User\\OneDrive - UNIVERSITY UTARA MALAYSIA\\Documents\\Predictive Analytics\\STISK2133_Assignment_02\\SmartBuy_Customer_Product_Interactions.csv",
+  "target": "purchase",
+  "date_column_used_only_for_split": "interaction_date",
+  "excluded_from_predictors": [
+    "customer_id",
+    "interaction_date",
+    "product_id",
+    "product_name"
+  ],
+  "predictor_columns_before_encoding": [
+    "age",
+    "gender",
+    "income_segment",
+    "preferred_category",
+    "monthly_budget_rm",
+    "average_spending_rm",
+    "previous_purchases",
+    "category_preference_strength",
+    "product_category",
+    "price_rm",
+    "product_avg_rating",
+    "product_popularity_score",
+    "discount_pct",
+    "product_views_30d"
+  ],
+  "numeric_columns": [
+    "age",
+    "monthly_budget_rm",
+    "average_spending_rm",
+    "previous_purchases",
+    "category_preference_strength",
+    "price_rm",
+    "product_avg_rating",
+    "product_popularity_score",
+    "discount_pct",
+    "product_views_30d"
+  ],
+  "categorical_columns": [
+    "gender",
+    "income_segment",
+    "preferred_category",
+    "product_category"
+  ],
+  "encoded_feature_names": [
+    "numeric__age",
+    "numeric__monthly_budget_rm",
+    "numeric__average_spending_rm",
+    "numeric__previous_purchases",
+    "numeric__category_preference_strength",
+    "numeric__price_rm",
+    "numeric__product_avg_rating",
+    "numeric__product_popularity_score",
+    "numeric__discount_pct",
+    "numeric__product_views_30d",
+    "categorical__gender_Female",
+    "categorical__gender_Male",
+    "categorical__gender_Prefer not to say",
+    "categorical__income_segment_High",
+    "categorical__income_segment_Low",
+    "categorical__income_segment_Middle",
+    "categorical__preferred_category_Beauty",
+    "categorical__preferred_category_Books",
+    "categorical__preferred_category_Electronics",
+    "categorical__preferred_category_Fashion",
+    "categorical__preferred_category_Home Appliances",
+    "categorical__preferred_category_Sports",
+    "categorical__product_category_Beauty",
+    "categorical__product_category_Books",
+    "categorical__product_category_Electronics",
+    "categorical__product_category_Fashion",
+    "categorical__product_category_Home Appliances",
+    "categorical__product_category_Sports"
+  ],
+  "test_size_requested": 0.2,
+  "test_start_date": "2026-09-23",
+  "train_rows": 9579,
+  "test_rows": 2421,
+  "train_date_start": "2026-01-01",
+  "train_date_end": "2026-09-22",
+  "test_date_start": "2026-09-23",
+  "test_date_end": "2026-11-30",
+  "dropped_rows_with_missing_target_or_date": 0,
+  "removed_exact_duplicate_rows": 0,
+  "train_target_counts": {
+    "0": 3112,
+    "1": 6467
+  },
+  "test_target_counts": {
+    "0": 807,
+    "1": 1614
+  }
+}

@@ -1,0 +1,5 @@
+model,true_negative,false_positive,false_negative,true_positive
+Random Forest,111,696,65,1549
+SVM,96,711,54,1560
+KNN,180,627,193,1421
+Logistic Regression,109,698,60,1554

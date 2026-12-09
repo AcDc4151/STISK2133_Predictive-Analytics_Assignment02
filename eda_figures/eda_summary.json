@@ -1,0 +1,219 @@
+{
+  "rows": 12000,
+  "columns": 19,
+  "dtypes": {
+    "customer_id": "str",
+    "age": "int64",
+    "gender": "str",
+    "income_segment": "str",
+    "preferred_category": "str",
+    "monthly_budget_rm": "float64",
+    "average_spending_rm": "float64",
+    "previous_purchases": "int64",
+    "category_preference_strength": "float64",
+    "product_id": "str",
+    "product_name": "str",
+    "product_category": "str",
+    "price_rm": "float64",
+    "product_avg_rating": "float64",
+    "product_popularity_score": "float64",
+    "discount_pct": "int64",
+    "product_views_30d": "int64",
+    "interaction_date": "str",
+    "purchase": "int64"
+  },
+  "missing_values": {
+    "customer_id": 0,
+    "age": 0,
+    "gender": 0,
+    "income_segment": 0,
+    "preferred_category": 0,
+    "monthly_budget_rm": 0,
+    "average_spending_rm": 0,
+    "previous_purchases": 0,
+    "category_preference_strength": 0,
+    "product_id": 0,
+    "product_name": 0,
+    "product_category": 0,
+    "price_rm": 0,
+    "product_avg_rating": 0,
+    "product_popularity_score": 0,
+    "discount_pct": 0,
+    "product_views_30d": 0,
+    "interaction_date": 0,
+    "purchase": 0
+  },
+  "exact_duplicate_rows": 0,
+  "numeric_describe": {
+    "age": {
+      "count": 12000.0,
+      "mean": 41.434833,
+      "std": 13.455216,
+      "min": 18.0,
+      "25%": 30.0,
+      "50%": 41.0,
+      "75%": 53.0,
+      "max": 65.0
+    },
+    "monthly_budget_rm": {
+      "count": 12000.0,
+      "mean": 482.720098,
+      "std": 355.805352,
+      "min": 81.93,
+      "25%": 231.18,
+      "50%": 393.23,
+      "75%": 614.72,
+      "max": 1798.42
+    },
+    "average_spending_rm": {
+      "count": 12000.0,
+      "mean": 284.063656,
+      "std": 226.637312,
+      "min": 31.17,
+      "25%": 122.01,
+      "50%": 212.06,
+      "75%": 365.07,
+      "max": 1281.88
+    },
+    "previous_purchases": {
+      "count": 12000.0,
+      "mean": 9.346417,
+      "std": 5.059352,
+      "min": 0.0,
+      "25%": 6.0,
+      "50%": 9.0,
+      "75%": 12.0,
+      "max": 39.0
+    },
+    "category_preference_strength": {
+      "count": 12000.0,
+      "mean": 0.630994,
+      "std": 0.153419,
+      "min": 0.351,
+      "25%": 0.503,
+      "50%": 0.631,
+      "75%": 0.76,
+      "max": 0.899
+    },
+    "price_rm": {
+      "count": 12000.0,
+      "mean": 174.523345,
+      "std": 193.011756,
+      "min": 13.05,
+      "25%": 39.48,
+      "50%": 80.925,
+      "75%": 224.86,
+      "max": 751.69
+    },
+    "product_avg_rating": {
+      "count": 12000.0,
+      "mean": 4.001008,
+      "std": 0.443839,
+      "min": 2.8,
+      "25%": 3.6,
+      "50%": 3.9,
+      "75%": 4.3,
+      "max": 5.0
+    },
+    "product_popularity_score": {
+      "count": 12000.0,
+      "mean": 0.620244,
+      "std": 0.238887,
+      "min": 0.063,
+      "25%": 0.467,
+      "50%": 0.652,
+      "75%": 0.826,
+      "max": 0.972
+    },
+    "discount_pct": {
+      "count": 12000.0,
+      "mean": 13.875833,
+      "std": 8.899036,
+      "min": 0.0,
+      "25%": 10.0,
+      "50%": 15.0,
+      "75%": 20.0,
+      "max": 30.0
+    },
+    "product_views_30d": {
+      "count": 12000.0,
+      "mean": 3.982583,
+      "std": 2.04164,
+      "min": 1.0,
+      "25%": 2.0,
+      "50%": 4.0,
+      "75%": 5.0,
+      "max": 14.0
+    },
+    "purchase": {
+      "count": 12000.0,
+      "mean": 0.673417,
+      "std": 0.468983,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 1.0
+    }
+  },
+  "categorical_distributions": {
+    "gender": {
+      "Female": 6127,
+      "Male": 5461,
+      "Prefer not to say": 412
+    },
+    "income_segment": {
+      "Middle": 6330,
+      "Low": 3569,
+      "High": 2101
+    },
+    "preferred_category": {
+      "Electronics": 2968,
+      "Fashion": 2829,
+      "Home Appliances": 2093,
+      "Beauty": 1477,
+      "Sports": 1327,
+      "Books": 1306
+    },
+    "product_category": {
+      "Electronics": 3054,
+      "Fashion": 2578,
+      "Home Appliances": 1918,
+      "Beauty": 1555,
+      "Sports": 1464,
+      "Books": 1431
+    }
+  },
+  "purchase_counts": {
+    "0": 3919,
+    "1": 8081
+  },
+  "purchase_shares": {
+    "0": 0.32658333333333334,
+    "1": 0.6734166666666667
+  },
+  "purchase_rates_by_preferred_category": {
+    "Home Appliances": 0.6903965599617774,
+    "Beauty": 0.6892349356804333,
+    "Fashion": 0.67903852951573,
+    "Electronics": 0.6627358490566038,
+    "Books": 0.6592649310872895,
+    "Sports": 0.6548605877920121
+  },
+  "purchase_rates_by_product_category": {
+    "Home Appliances": 0.7158498435870698,
+    "Beauty": 0.6938906752411576,
+    "Fashion": 0.6896819239720714,
+    "Books": 0.6582809224318659,
+    "Electronics": 0.6522593320235757,
+    "Sports": 0.6263661202185792
+  },
+  "category_match_count": 8580,
+  "category_match_share": 0.715,
+  "purchase_rates_by_category_match": {
+    "False": 0.5783625730994152,
+    "True": 0.7113053613053613
+  },
+  "parsed_interaction_date_min": "2026-01-01",
+  "parsed_interaction_date_max": "2026-11-30"
+}
