@@ -1,7 +1,7 @@
 """Task 3: individual model experiments for SmartBuy purchase prediction.
 
 Run Task 2 first, then run:
-    python task3_models.py
+    python task3_model.py
 
 Inputs:
     task2_output/train_raw.csv
@@ -9,6 +9,7 @@ Inputs:
 
 Outputs are saved under task3_output/.
 """
+# Import the libraries required for data processing, model training and evaluation.
 from __future__ import annotations
 
 import argparse
@@ -38,11 +39,13 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
+# Define the prediction target and the default input/output folders.
 TARGET = "purchase"
 DEFAULT_INPUT = Path(__file__).resolve().parent / "task2_output"
 DEFAULT_OUTPUT = Path(__file__).resolve().parent / "task3_output"
 
 
+# Obtain prediction probabilities or decision scores for ROC-AUC evaluation.
 def get_score_values(model, X: pd.DataFrame) -> np.ndarray:
     """Return a continuous score for ROC-AUC."""
     if hasattr(model, "predict_proba"):
@@ -50,6 +53,7 @@ def get_score_values(model, X: pd.DataFrame) -> np.ndarray:
     return model.decision_function(X)
 
 
+# Create an encoder compatible with different scikit-learn versions.
 def make_one_hot_encoder() -> OneHotEncoder:
     """Support both current and older scikit-learn versions."""
     try:
@@ -58,6 +62,7 @@ def make_one_hot_encoder() -> OneHotEncoder:
         return OneHotEncoder(handle_unknown="ignore", sparse=False)
 
 
+# Main workflow: load data, prepare features, tune models and save results.
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Task 3 classifier and hyperparameter experiments.")
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="Folder containing Task 2 train/test CSV files")
@@ -65,6 +70,7 @@ def main() -> None:
     parser.add_argument("--show", action="store_true", help="Display the confusion-matrix figure after saving it")
     args = parser.parse_args()
 
+    # STEP 1: Load the chronological training and testing sets from Task 2.
     train_path = args.input / "train_raw.csv"
     test_path = args.input / "test_raw.csv"
     if not train_path.exists() or not test_path.exists():
@@ -77,6 +83,7 @@ def main() -> None:
     if TARGET not in train_df or TARGET not in test_df:
         raise ValueError(f"Both Task 2 raw split files must contain the target column '{TARGET}'.")
 
+    # STEP 2: Separate predictor variables (X) from the purchase target (y).
     X_train = train_df.drop(columns=[TARGET])
     y_train = train_df[TARGET].astype(int)
     X_test = test_df.drop(columns=[TARGET])
@@ -87,7 +94,14 @@ def main() -> None:
     if y_train.nunique() < 2:
         raise ValueError("Training target must contain both purchase classes (0 and 1).")
 
+    # STEP 3: Use five stratified folds to compare parameter settings on training data.
+    # Note: stratification preserves class proportions but does not preserve time order.
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+    # STEP 4: Apply preprocessing within the cross-validation pipeline.
+    # The chronological train-test split was completed in Task 2.
+    # The raw training and testing datasets from Task 2 are reused here.
+    # Preprocessing is fitted separately within each training fold to prevent data leakage during hyperparameter tuning.
     numeric_columns = [column for column in X_train if pd.api.types.is_numeric_dtype(X_train[column])]
     categorical_columns = [column for column in X_train if column not in numeric_columns]
     transformers = []
@@ -103,7 +117,10 @@ def main() -> None:
             Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("one_hot", make_one_hot_encoder())]),
             categorical_columns,
         ))
+    # Combine missing-value handling, scaling and one-hot encoding in a pipeline.
+    # During cross-validation, preprocessing is fitted only on each training fold.
     preprocessor = ColumnTransformer(transformers=transformers, remainder="drop")
+    # STEP 5: Define the metrics used to compare cross-validation results.
     scorers = {
         "accuracy": "accuracy",
         "precision": "precision",
@@ -112,7 +129,10 @@ def main() -> None:
         "roc_auc": "roc_auc",
     }
 
+    # STEP 6: Define the four individual models and their hyperparameter grids.
     experiments = {
+        # MODEL 1 - RANDOM FOREST (RF)
+        # Combines multiple decision trees; test tree count and maximum depth.
         "Random Forest": (
             RandomForestClassifier(random_state=42, n_jobs=1, class_weight=None),
             {
@@ -120,6 +140,8 @@ def main() -> None:
                 "max_depth": [5, 10, 20, None],
             },
         ),
+        # MODEL 2 - SUPPORT VECTOR MACHINE (SVM)
+        # Finds a separating boundary; test regularization C and kernel type.
         "SVM": (
             SVC(),
             {
@@ -127,6 +149,8 @@ def main() -> None:
                 "kernel": ["linear", "rbf"],
             },
         ),
+        # MODEL 3 - K-NEAREST NEIGHBOURS (KNN)
+        # Predicts from nearby records; test neighbour count and voting weights.
         "KNN": (
             KNeighborsClassifier(n_jobs=1),
             {
@@ -134,6 +158,8 @@ def main() -> None:
                 "weights": ["uniform", "distance"],
             },
         ),
+        # MODEL 4 - LOGISTIC REGRESSION (LR)
+        # Models the probability of purchase; test regularization C and solver.
         "Logistic Regression": (
             LogisticRegression(max_iter=3000, random_state=42),
             {
@@ -150,6 +176,7 @@ def main() -> None:
     fitted_models = {}
     matrices = {}
 
+    # STEP 7: Run GridSearchCV separately for each model to find the best settings.
     for model_name, (estimator, param_grid) in experiments.items():
         print(f"Running {model_name} hyperparameter search...")
         pipeline = Pipeline([("preprocess", preprocessor), ("classifier", estimator)])
@@ -170,6 +197,7 @@ def main() -> None:
         cv_results.insert(0, "model", model_name)
         all_cv_results.append(cv_results)
 
+        # STEP 8: Evaluate the selected model once on the held-out test set.
         best_model = search.best_estimator_
         predictions = best_model.predict(X_test)
         score_values = get_score_values(best_model, X_test)
@@ -179,6 +207,7 @@ def main() -> None:
         fitted_models[model_name] = best_model
 
         readable_params = {key.removeprefix("classifier__"): value for key, value in search.best_params_.items()}
+        # Record test accuracy, precision, recall, F1, ROC-AUC and other metrics.
         comparison_rows.append(
             {
                 "model": model_name,
@@ -203,6 +232,7 @@ def main() -> None:
         )
         print(f"  Best CV accuracy: {search.best_score_:.4f}; parameters: {readable_params}")
 
+    # STEP 9: Assemble hyperparameter results and rank models by test accuracy.
     cv_table = pd.concat(all_cv_results, ignore_index=True)
     comparison = pd.DataFrame(comparison_rows).sort_values("test_accuracy", ascending=False)
     confusion_table = pd.DataFrame(confusion_rows)
@@ -213,11 +243,13 @@ def main() -> None:
     models_path = args.out / "best_models.joblib"
     figure_path = args.out / "confusion_matrices.png"
 
+    # STEP 10: Export tables and trained models for reporting and Task 4.
     cv_table.to_csv(cv_path, index=False)
     comparison.to_csv(comparison_path, index=False)
     confusion_table.to_csv(confusion_path, index=False)
     joblib.dump(fitted_models, models_path)
 
+    # STEP 11: Plot confusion matrices showing correct and incorrect predictions.
     fig, axes = plt.subplots(2, 2, figsize=(11, 9))
     for ax, (model_name, matrix) in zip(axes.flat, matrices.items()):
         ax.imshow(matrix, cmap="Blues")
@@ -243,6 +275,7 @@ def main() -> None:
         plt.show()
     plt.close(fig)
 
+    # STEP 12: Print a concise summary and the locations of saved files.
     print("\nTest-set model comparison:")
     print(comparison.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
     print(f"\nSaved hyperparameter results: {cv_path.resolve()}")

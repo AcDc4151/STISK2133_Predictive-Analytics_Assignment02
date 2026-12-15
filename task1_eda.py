@@ -11,9 +11,7 @@ from matplotlib.ticker import PercentFormatter
 import pandas as pd
 
 
-DEFAULT_CSV = Path(
-    r"C:\Users\User\OneDrive - UNIVERSITY UTARA MALAYSIA\Documents\Predictive Analytics\STISK2133_Assignment_02\SmartBuy_Customer_Product_Interactions.csv"
-)
+DEFAULT_CSV = Path(__file__).resolve().parent / "SmartBuy_Customer_Product_Interactions.csv"
 
 
 def plot_dashboard(
@@ -34,7 +32,7 @@ def plot_dashboard(
     ax = axes[0, 0]
     labels = ["No purchase (0)", "Purchase (1)"]
     counts = [int(purchase_counts.get(0, 0)), int(purchase_counts.get(1, 0))]
-    bars = ax.bar(labels, counts, color=["#f28e2b", "#247ba0"])
+    bars = ax.bar(labels, counts, color=["#F28E2B", "#4E79A7"], edgecolor="black", linewidth=0.6)
     for bar, value in zip(bars, counts):
         ax.text(bar.get_x() + bar.get_width()/2, bar.get_height(), f"{value:,}", ha="center", va="bottom")
     ax.set_title("Purchase outcome distribution")
@@ -44,7 +42,7 @@ def plot_dashboard(
     # 2. Purchase rate by customer preference
     ax = axes[0, 1]
     pref = by_preferred["mean"].sort_values()
-    bars = ax.barh(pref.index, pref.values, color="#247ba0")
+    bars = ax.barh(pref.index, pref.values, color="#4E79A7", edgecolor="black", linewidth=0.6)
     ax.xaxis.set_major_formatter(PercentFormatter(1.0))
     ax.set_xlim(0, min(1.0, float(pref.max()) + 0.12))
     for bar, value in zip(bars, pref.values):
@@ -55,7 +53,7 @@ def plot_dashboard(
     # 3. Purchase rate by product category
     ax = axes[0, 2]
     prod = by_product["mean"].sort_values()
-    bars = ax.barh(prod.index, prod.values, color="#59a14f")
+    bars = ax.barh(prod.index, prod.values, color="#4E79A7", edgecolor="black", linewidth=0.6)
     ax.xaxis.set_major_formatter(PercentFormatter(1.0))
     ax.set_xlim(0, min(1.0, float(prod.max()) + 0.12))
     for bar, value in zip(bars, prod.values):
@@ -69,7 +67,12 @@ def plot_dashboard(
         df.loc[df["purchase"].eq(k), "price_rm"].dropna()
         for k in (0, 1)
     ]
-    ax.boxplot(price_groups)
+    box = ax.boxplot(price_groups, patch_artist=True, showmeans=True)
+    for patch, color in zip(box["boxes"], ["#F28E2B", "#4E79A7"]):
+        patch.set_facecolor(color)
+        patch.set_edgecolor("black")
+    for median in box["medians"]:
+        median.set_color("black")
     ax.set_xticks([1, 2], ["No purchase (0)", "Purchase (1)"])
     ax.tick_params(axis="x", labelrotation=12)
     ax.set_title("Product price by purchase outcome")
@@ -97,7 +100,7 @@ def plot_dashboard(
     # 6. Product views by purchase outcome
     ax = axes[1, 2]
     view_means = view_stats["mean"].reindex([0, 1])
-    bars = ax.bar(labels, view_means.values, color=["#f28e2b", "#247ba0"])
+    bars = ax.bar(labels, view_means.values, color=["#F28E2B", "#4E79A7"], edgecolor="black", linewidth=0.6)
     for bar, value in zip(bars, view_means.values):
         ax.text(bar.get_x() + bar.get_width()/2, bar.get_height(), f"{value:.2f}", ha="center", va="bottom")
     ax.set_title("Mean product views by purchase outcome")
@@ -114,6 +117,229 @@ def plot_dashboard(
         plt.show()
     plt.close(fig)
 
+def save_individual_charts(
+    df,
+    purchase_counts,
+    by_preferred,
+    by_product,
+    category_crosstab,
+    view_stats,
+    output_dir,
+):
+    """Save each EDA chart as a separate PNG file."""
+
+    # 1. Purchase Distribution
+    plt.figure(figsize=(6, 4))
+    labels = ["No Purchase (0)", "Purchase (1)"]
+    counts = [
+        int(purchase_counts.get(0, 0)),
+        int(purchase_counts.get(1, 0))
+    ]
+
+    bars = plt.bar(
+        labels,
+        counts,
+        color=["#F28E2B", "#4E79A7"],
+        edgecolor="black",
+        linewidth=0.6
+    )
+
+    for bar, value in zip(bars, counts):
+        plt.text(
+            bar.get_x() + bar.get_width()/2,
+            bar.get_height(),
+            f"{value:,}",
+            ha="center",
+            va="bottom"
+        )
+
+    plt.grid(axis="y", alpha=0.2)
+    plt.gca().set_axisbelow(True)
+
+    plt.title("Purchase Outcome Distribution")
+    plt.ylabel("Interactions")
+    plt.tight_layout()
+    plt.savefig(output_dir / "purchase_distribution.png", dpi=300)
+    plt.close()
+
+    # 2. Purchase Rate by Preferred Category
+    plt.figure(figsize=(8, 5))
+    pref = by_preferred["mean"].sort_values()
+
+    bars = plt.barh(
+        pref.index,
+        pref.values,
+        color="#4E79A7",
+        edgecolor="black",
+        linewidth=0.6
+    )
+
+    plt.gca().xaxis.set_major_formatter(
+        PercentFormatter(1.0)
+    )
+
+    for bar, value in zip(bars, pref.values):
+        plt.text(
+            value + 0.005,
+            bar.get_y() + bar.get_height()/2,
+            f"{value:.1%}",
+            va="center",
+            fontsize=9
+        )
+
+    plt.grid(axis="y", alpha=0.2)
+    plt.gca().set_axisbelow(True)
+
+    plt.title("Purchase Rate by Preferred Category")
+    plt.xlabel("Purchase Rate")
+    plt.tight_layout()
+    plt.savefig(
+        output_dir / "purchase_rate_preferred_category.png",
+        dpi=300
+    )
+    plt.close()
+
+    # 3. Purchase Rate by Product Category
+    plt.figure(figsize=(8, 5))
+    prod = by_product["mean"].sort_values()
+
+    plt.barh(
+        prod.index,
+        prod.values,
+        color="#4E79A7",
+        edgecolor="black"
+    )
+
+    plt.title("Purchase Rate by Product Category")
+    plt.xlabel("Purchase Rate")
+    plt.tight_layout()
+    plt.savefig(
+        output_dir / "purchase_rate_product_category.png",
+        dpi=300
+    )
+    plt.close()
+
+    # 4. Price vs Purchase
+    plt.figure(figsize=(6, 4))
+
+    price_groups = [
+        df.loc[df["purchase"].eq(0), "price_rm"].dropna(),
+        df.loc[df["purchase"].eq(1), "price_rm"].dropna()
+    ]
+
+    box = plt.boxplot(
+        price_groups,
+        patch_artist=True,
+        showmeans=True
+    )
+
+    for patch, color in zip(
+        box["boxes"],
+        ["#F28E2B", "#4E79A7"]
+    ):
+        patch.set_facecolor(color)
+        patch.set_edgecolor("black")
+
+    for median in box["medians"]:
+        median.set_color("black")
+
+    plt.xticks(
+        [1, 2],
+        ["No Purchase (0)", "Purchase (1)"]
+    )
+
+    plt.title("Product Price by Purchase Outcome")
+    plt.ylabel("Price (RM)")
+    plt.tight_layout()
+    plt.savefig(
+        output_dir / "price_vs_purchase.png",
+        dpi=300
+    )
+    plt.close()
+
+    # 5. Preferred Category vs Product Category Heatmap
+    plt.figure(figsize=(8, 6))
+
+    matrix = category_crosstab.to_numpy()
+
+    plt.imshow(
+        matrix,
+        cmap="Blues",
+        aspect="auto"
+    )
+
+    plt.colorbar(label="Interactions")
+
+    plt.xticks(
+        range(len(category_crosstab.columns)),
+        category_crosstab.columns,
+        rotation=45,
+        ha="right"
+    )
+
+    plt.yticks(
+        range(len(category_crosstab.index)),
+        category_crosstab.index
+    )
+
+    # Add values inside cells
+    for i in range(matrix.shape[0]):
+        for j in range(matrix.shape[1]):
+            plt.text(
+                j,
+                i,
+                f"{matrix[i, j]:,}",
+                ha="center",
+                va="center",
+                color="black",
+                fontsize=8
+            )
+
+    plt.xlabel("Product Category")
+    plt.ylabel("Preferred Category")
+    plt.title("Preferred vs Product Category")
+    plt.tight_layout()
+
+    plt.savefig(
+        output_dir / "preferred_vs_product_heatmap.png",
+        dpi=300
+    )
+    plt.close()
+
+    # 6. Product Views vs Purchase
+    plt.figure(figsize=(6, 4))
+
+    labels = ["No Purchase (0)", "Purchase (1)"]
+    view_means = view_stats["mean"].reindex([0, 1])
+
+    bars = plt.bar(
+        labels,
+        view_means.values,
+        color=["#F28E2B", "#4E79A7"],
+        edgecolor="black",
+        linewidth=0.6
+    )
+
+    for bar, value in zip(bars, view_means.values):
+        plt.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height(),
+            f"{value:.2f}",
+            ha="center",
+            va="bottom"
+        )
+
+    plt.title("Mean Product Views by Purchase Outcome")
+    plt.ylabel("Views in Last 30 Days")
+    plt.tight_layout()
+
+    plt.savefig(
+        output_dir / "views_vs_purchase.png",
+        dpi=300
+    )
+    plt.close()
+
+    print(f"Individual charts saved to: {output_dir.resolve()}")
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Explore the SmartBuy interactions dataset.")
@@ -178,7 +404,26 @@ def main() -> None:
     print(f"\nParsed interaction dates: {parsed_dates.min().date()} to {parsed_dates.max().date()} (unparsed={parsed_dates.isna().sum()})")
 
     dashboard = args.out / "eda_dashboard.png"
-    plot_dashboard(df, target_counts, by_preferred, by_product, category_crosstab, view_stats, dashboard, not args.no_show)
+    plot_dashboard(
+        df,
+        target_counts,
+        by_preferred,
+        by_product,
+        category_crosstab,
+        view_stats,
+        dashboard,
+        not args.no_show,
+    )
+
+    save_individual_charts(
+        df,
+        target_counts,
+        by_preferred,
+        by_product,
+        category_crosstab,
+        view_stats,
+        args.out
+    )
 
     summary = {
         "rows": len(df),

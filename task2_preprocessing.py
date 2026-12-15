@@ -23,9 +23,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-DEFAULT_CSV = Path(
-    r"C:\Users\User\OneDrive - UNIVERSITY UTARA MALAYSIA\Documents\Predictive Analytics\STISK2133_Assignment_02\SmartBuy_Customer_Product_Interactions.csv"
-)
+DEFAULT_CSV = Path(__file__).resolve().parent / "SmartBuy_Customer_Product_Interactions.csv"
 TARGET = "purchase"
 DATE_COLUMN = "interaction_date"
 EXCLUDED_FEATURES = {"customer_id", "product_id", "product_name", DATE_COLUMN}
@@ -107,15 +105,18 @@ def main() -> None:
     y_train = train_df[TARGET].copy()
     y_test = test_df[TARGET].copy()
 
+    # Missing Value Handling
     numeric_columns = [
         column for column in feature_columns
         if pd.api.types.is_numeric_dtype(df[column])
     ]
+
     categorical_columns = [
         column for column in feature_columns
         if column not in numeric_columns
     ]
 
+    # Numerical Attributes: Median Imputation
     transformers = []
     if numeric_columns:
         numeric_pipeline = Pipeline(
@@ -125,6 +126,8 @@ def main() -> None:
             ]
         )
         transformers.append(("numeric", numeric_pipeline, numeric_columns))
+
+    # Categorical Attributes: Most Frequent Imputation
     if categorical_columns:
         categorical_pipeline = Pipeline(
             steps=[
