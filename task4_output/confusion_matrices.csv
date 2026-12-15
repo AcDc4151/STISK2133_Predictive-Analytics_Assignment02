@@ -1,0 +1,5 @@
+model,true_negative,false_positive,false_negative,true_positive
+Required RF+SVM+KNN -> Logistic Regression,102,705,51,1563
+RF+SVM -> Logistic Regression,102,705,49,1565
+RF+KNN -> Logistic Regression,85,722,45,1569
+RF+SVM+KNN -> Random Forest,102,705,57,1557
